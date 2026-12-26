@@ -107,8 +107,13 @@ def test_texts_hash_changes_with_model_prefix_or_text():
 # ---------------------------------------------------------------- gold rules
 
 SENTENCE = "This PEP is fully backwards compatible."
-QUESTION_526 = {"id": "q999", "question": "?", "type": "single", "gold_docs": ["pep-0526"],
-                "evidence": [SENTENCE], "answer": "-"}
+QUESTION_526 = {"id": "q999", "question": "?", "type": "single", "author": "generated",
+                "gold": [{"doc": "pep-0526", "quotes": [SENTENCE]}], "answer": "-"}
+
+
+def with_quotes(question, *quotes):
+    """A copy of a one-doc question with other accepted quotes."""
+    return dict(question, gold=[{"doc": question["gold"][0]["doc"], "quotes": list(quotes)}])
 
 
 def test_normalise_collapses_whitespace_and_lowercases():
@@ -132,8 +137,9 @@ def test_hit_ignores_line_breaks_spacing_and_case():
 
 
 def test_twodoc_quotes_are_paired_with_their_own_doc():
-    question = {"id": "q998", "question": "?", "type": "twodoc", "gold_docs": ["pep-0634", "pep-0636"],
-                "evidence": ["quote from spec", "quote from tutorial"], "answer": "-"}
+    question = {"id": "q998", "question": "?", "type": "twodoc", "author": "generated", "answer": "-",
+                "gold": [{"doc": "pep-0634", "quotes": ["quote from spec"]},
+                         {"doc": "pep-0636", "quotes": ["quote from tutorial"]}]}
     assert is_hit(make_chunk("pep-0636#003", "a quote from tutorial here"), question)
     assert not is_hit(make_chunk("pep-0636#003", "a quote from spec here"), question)
 
@@ -153,8 +159,8 @@ def test_validate_gold_reports_split_and_mistyped_quotes():
     chunks = [make_chunk("pep-0526#000", "Some text. This PEP is fully"),
               make_chunk("pep-0526#001", "backwards compatible. More text.")]
     split = dict(QUESTION_526)
-    typo = dict(QUESTION_526, id="q997", evidence=["Some text. This PEP is totally backwards compatible."])
-    good = dict(QUESTION_526, id="q996", evidence=["backwards compatible."])
+    typo = dict(with_quotes(QUESTION_526, "Some text. This PEP is totally backwards compatible."), id="q997")
+    good = dict(with_quotes(QUESTION_526, "backwards compatible."), id="q996")
 
     problems = validate_gold([split, typo, good], {200: chunks})
     assert len(problems) == 2
@@ -166,3 +172,20 @@ def test_validate_gold_reports_split_and_mistyped_quotes():
 def test_validate_gold_checks_the_format():
     bad = dict(QUESTION_526, type="unanswerable")
     assert any("unanswerable" in problem for problem in validate_gold([bad], {200: []}))
+
+
+def test_any_accepted_quote_is_enough():
+    question = with_quotes(QUESTION_526, "not in the chunk", "fully backwards")
+    assert is_hit(make_chunk("pep-0526#020", SENTENCE), question)
+
+
+def test_validate_gold_checks_every_accepted_quote():
+    chunks = [make_chunk("pep-0526#000", SENTENCE)]
+    question = with_quotes(QUESTION_526, "fully backwards", "a quote with a typo")
+    problems = validate_gold([question], {200: chunks, 400: chunks})
+    assert len(problems) == 2 and all("a quote with a typo" in problem for problem in problems)
+
+
+def test_twodoc_needs_two_docs():
+    one_doc = dict(QUESTION_526, type="twodoc")
+    assert any("exactly 2" in problem for problem in validate_gold([one_doc], {200: []}))

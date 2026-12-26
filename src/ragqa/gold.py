@@ -1,17 +1,21 @@
 """The rules for "did retrieval find the evidence?".
 
-A question in data/eval/questions.jsonl has gold_docs (one or more doc ids)
-and evidence (one quote per gold doc, in the same order). Quotes are matched
-against a chunk's text (not embed_text, whose first line is added by us).
+A question in data/eval/questions.jsonl has a gold list, one entry per gold doc:
+    "gold": [{"doc": "pep-0572", "quotes": ["accepted quote 1", "accepted quote 2"]}]
+Any one of a doc's quotes is enough: several are allowed because a fact is often
+stated in more than one place. Quotes are matched against a chunk's text (not
+embed_text, whose first line is added by us).
 
 - normalise: all runs of whitespace become one space, and everything is lowercased;
-- a chunk is a hit if its doc_id is a gold doc AND it contains that doc's
-  whole quote. Both are needed: "This PEP is fully backwards compatible."
+- a chunk is a hit if its doc_id is a gold doc AND it contains one of that doc's
+  quotes whole. Both are needed: "This PEP is fully backwards compatible."
   appears word for word in PEP 526 and PEP 544;
 - a question is found at k if any of the top k chunks is a hit.
 """
 
 QUESTION_TYPES = {"single", "paraphrase", "lookalike", "twodoc", "unanswerable"}
+AUTHORS = {"assisted", "generated"}  # assisted: q001-q010, checked by hand; generated: written from the chunks
+REQUIRED_FIELDS = {"id", "question", "type", "author", "gold", "answer"}
 
 
 def normalise(text):
@@ -19,14 +23,26 @@ def normalise(text):
 
 
 def is_answerable(question):
-    return bool(question["gold_docs"])
+    return bool(question["gold"])
+
+
+def gold_docs(question):
+    """The gold doc ids, in the order they are listed."""
+    return [entry["doc"] for entry in question["gold"]]
+
+
+def hit_doc(chunk, question):
+    """The gold doc this chunk is a hit for, or None."""
+    text = normalise(chunk["text"])
+    for entry in question["gold"]:
+        if chunk["doc_id"] == entry["doc"] and any(normalise(quote) in text for quote in entry["quotes"]):
+            return entry["doc"]
+    return None
 
 
 def is_hit(chunk, question):
-    """True if this chunk comes from a gold doc and holds that doc's whole quote."""
-    text = normalise(chunk["text"])
-    return any(chunk["doc_id"] == doc_id and normalise(quote) in text
-               for doc_id, quote in zip(question["gold_docs"], question["evidence"]))
+    """True if this chunk comes from a gold doc and holds one of that doc's quotes whole."""
+    return hit_doc(chunk, question) is not None
 
 
 def first_hit_rank(chunk_ids, question, chunks_by_id):
@@ -41,21 +57,36 @@ def is_found(chunk_ids, question, chunks_by_id, k):
     return first_hit_rank(chunk_ids[:k], question, chunks_by_id) is not None
 
 
+def found_docs(chunk_ids, question, chunks_by_id, k):
+    """The set of gold docs that have a hit among the top k chunks."""
+    docs = {hit_doc(chunks_by_id[chunk_id], question) for chunk_id in chunk_ids[:k]}
+    docs.discard(None)
+    return docs
+
+
 # ---------------------------------------------------------------- validation
 
 def check_format(question):
     """Problems with one question's fields, as a list of strings."""
-    problems = []
     label = question.get("id", "?")
-    missing = {"id", "question", "type", "gold_docs", "evidence", "answer"} - question.keys()
+    missing = REQUIRED_FIELDS - question.keys()
     if missing:
         return [f"{label}: missing fields {sorted(missing)}"]
-    if question["type"] not in QUESTION_TYPES:
-        problems.append(f"{label}: type {question['type']!r} is not one of {sorted(QUESTION_TYPES)}")
-    if (question["type"] == "unanswerable") != (not question["gold_docs"]):
-        problems.append(f"{label}: gold_docs must be empty exactly when type is unanswerable")
-    if len(question["evidence"]) != len(question["gold_docs"]):
-        problems.append(f"{label}: {len(question['gold_docs'])} gold_docs but {len(question['evidence'])} evidence quotes")
+    problems = []
+    kind, gold = question["type"], question["gold"]
+    if kind not in QUESTION_TYPES:
+        problems.append(f"{label}: type {kind!r} is not one of {sorted(QUESTION_TYPES)}")
+    if question["author"] not in AUTHORS:
+        problems.append(f"{label}: author {question['author']!r} is not one of {sorted(AUTHORS)}")
+    if (kind == "unanswerable") != (not gold):
+        problems.append(f"{label}: gold must be empty exactly when type is unanswerable")
+    if kind == "twodoc" and len(gold) != 2:
+        problems.append(f"{label}: a twodoc question needs exactly 2 gold docs, not {len(gold)}")
+    if kind not in ("twodoc", "unanswerable") and len(gold) != 1:
+        problems.append(f"{label}: a {kind} question needs exactly 1 gold doc, not {len(gold)}")
+    for entry in gold:
+        if not entry.get("doc") or not entry.get("quotes"):
+            problems.append(f"{label}: every gold entry needs a doc and at least one quote")
     return problems
 
 
@@ -75,11 +106,11 @@ def explain_miss(quote, doc_chunks):
 
 
 def validate_gold(questions, chunk_sets):
-    """Check every answerable question's quotes against every chunk size.
+    """Check every quote of every answerable question against every chunk size.
 
     chunk_sets is {size: chunks}. Returns a list of problems (empty if all is
-    well): each quote must sit whole inside at least one chunk of its own
-    doc, at every size. The fix for a problem is to fix the quote.
+    well): each accepted quote must sit whole inside at least one chunk of its
+    own doc, at every size. The fix for a problem is to fix or drop the quote.
     """
     problems = []
     for question in questions:
@@ -87,13 +118,14 @@ def validate_gold(questions, chunk_sets):
         problems.extend(format_problems)
         if format_problems:
             continue
-        for doc_id, quote in zip(question["gold_docs"], question["evidence"]):
+        for entry in question["gold"]:
             for size, chunks in chunk_sets.items():
-                doc_chunks = [chunk for chunk in chunks if chunk["doc_id"] == doc_id]
+                doc_chunks = [chunk for chunk in chunks if chunk["doc_id"] == entry["doc"]]
                 if not doc_chunks:
-                    problems.append(f"{question['id']} size {size}: no chunks for doc {doc_id!r}")
+                    problems.append(f"{question['id']} size {size}: no chunks for doc {entry['doc']!r}")
                     continue
-                if not any(normalise(quote) in normalise(chunk["text"]) for chunk in doc_chunks):
-                    problems.append(f"{question['id']} size {size} {doc_id}: {quote!r}\n"
-                                    f"      {explain_miss(quote, doc_chunks)}")
+                for quote in entry["quotes"]:
+                    if not any(normalise(quote) in normalise(chunk["text"]) for chunk in doc_chunks):
+                        problems.append(f"{question['id']} size {size} {entry['doc']}: {quote!r}\n"
+                                        f"      {explain_miss(quote, doc_chunks)}")
     return problems

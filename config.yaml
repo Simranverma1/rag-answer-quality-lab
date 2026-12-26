@@ -78,3 +78,19 @@ answering:
   prompt: prompts/answer.txt              # instructions for the answer model (lines starting with # are notes, not sent)
   cache_dir: cache/answers                # one JSON per model call, named by a sha256 of model + options + full prompt
   runs_dir: results/runs                  # answers_<retriever>_<size>.jsonl, committed for the judge in Phase 7
+
+judge:
+  prompt: prompts/judge.txt               # instructions for the judge model (lines starting with # are notes, not sent)
+  cache_dir: cache/judgements             # one JSON per judge call, keyed like the answer cache
+  max_tokens: 1024                        # cap on the judge's reply; a reply cut at this cap is recorded as a judge error
+  num_ctx: 4096                           # smaller than for answers, so the 8B judge fits in 6 GB; the longest judge prompt is
+                                          # about 3000 tokens, and prompt + max_tokens must stay under this number
+  num_gpu: 99                             # layers to put on the GPU: 99 = all of them (left alone, Ollama put only 69% there)
+                                          # temperature and seed come from the generation section above
+
+evaluation:
+  depth: 10                               # retrieve this many chunks per question: MRR@10 needs the top 10
+  hit_ks: [1, 5]                          # report Hit@1 and Hit@5
+  recall_k: 5                             # Recall@5: share of a question's gold docs found in the top 5
+  retrieval_run: results/runs/retrieval.jsonl   # every retrieved id for all 6 setups
+  results_file: results/results.md        # the tables, written by scripts/run_eval.py
