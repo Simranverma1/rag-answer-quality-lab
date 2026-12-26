@@ -54,3 +54,9 @@ corpus:
     - 557                                 # Data Classes
     - 668                                 # Marking Python base environments as "externally managed"
     - 703                                 # Making the Global Interpreter Lock Optional in CPython
+
+chunking:
+  sizes: [200, 400]                       # target chunk length in words; Phase 4 compares the two
+  overlap: 0.2                            # share of a chunk repeated at the start of the next one
+  drop_sections: [Copyright, References, Footnotes]   # sections with no answers in them (matched by exact title)
+  output_dir: cache                       # writes cache/chunks_<size>.jsonl (ignored by git: rebuild with build_chunks.py)
