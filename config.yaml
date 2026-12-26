@@ -18,7 +18,7 @@ generation:
   num_ctx: 8192                           # tokens the model can read at once: prompt + retrieved text + reply
 
 corpus:
-  base_url: https://raw.githubusercontent.com/python/peps/main/peps/   # + pep-NNNN.rst (number padded to 4 digits)
+  base_url: https://raw.githubusercontent.com/python/peps/e003f7d714e00bf9432f4caffe9b7f8e3a69282d/peps/   # pinned to one commit so the documents never change; + pep-NNNN.rst (4-digit number)
   raw_dir: data/raw                       # downloaded PEP files (ignored by git: rebuild with download_docs.py)
   manifest: data/sources.csv              # one row per PEP: title, status, words, sha256, url (committed to git)
   peps:
