@@ -1,0 +1,20 @@
+# Python leftovers: created automatically each run
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environment: rebuild it with pip install -r requirements.txt
+.venv/
+
+# Rebuildable data: downloaded PEPs and saved model results
+data/raw/
+cache/
+
+# Local editor and tool files
+.vscode/
+.claude/
+CLAUDE.md
+
+# Windows junk files
+Thumbs.db
+desktop.ini
