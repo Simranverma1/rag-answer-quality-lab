@@ -16,6 +16,8 @@ generation:
   temperature: 0                          # 0 = always pick the most likely next word (repeatable runs)
   seed: 42                                # fixed seed so any leftover randomness repeats exactly
   num_ctx: 8192                           # tokens the model can read at once: prompt + retrieved text + reply
+  presence_penalty: 0                     # qwen3.5's model file sets 1.5, which is active even at temperature 0 and
+                                          # pushes the model away from tokens already used: passage wording and repeated ids
 
 corpus:
   base_url: https://raw.githubusercontent.com/python/peps/e003f7d714e00bf9432f4caffe9b7f8e3a69282d/peps/   # pinned to one commit so the documents never change; + pep-NNNN.rst (4-digit number)
@@ -67,3 +69,12 @@ retrieval:
   rrf_k: 60                               # Reciprocal Rank Fusion constant: score = sum of 1 / (rrf_k + rank)
   embed_batch_size: 32                    # chunks sent to the embedding model per request
   questions: data/eval/questions.jsonl    # hand-written evaluation questions (committed to git)
+
+answering:
+  retriever: hybrid                       # bm25, dense or hybrid: which retriever feeds the answer model
+  size: 400                               # chunk size: a starting choice, NOT proven (8 questions); change this one line to switch
+  top_k: 5                                # passages put in front of the answer model
+  refusal: "I don't know based on the provided documents."   # the exact reply when the passages lack the answer
+  prompt: prompts/answer.txt              # instructions for the answer model (lines starting with # are notes, not sent)
+  cache_dir: cache/answers                # one JSON per model call, named by a sha256 of model + options + full prompt
+  runs_dir: results/runs                  # answers_<retriever>_<size>.jsonl, committed for the judge in Phase 7
