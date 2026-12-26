@@ -60,3 +60,10 @@ chunking:
   overlap: 0.2                            # share of a chunk repeated at the start of the next one
   drop_sections: [Copyright, References, Footnotes]   # sections with no answers in them (matched by exact title)
   output_dir: cache                       # writes cache/chunks_<size>.jsonl (ignored by git: rebuild with build_chunks.py)
+
+retrieval:
+  top_k: 5                                # chunks shown to the user (and later passed to the answer model)
+  candidates: 50                          # how deep hybrid search reads each retriever's ranking before fusing
+  rrf_k: 60                               # Reciprocal Rank Fusion constant: score = sum of 1 / (rrf_k + rank)
+  embed_batch_size: 32                    # chunks sent to the embedding model per request
+  questions: data/eval/questions.jsonl    # hand-written evaluation questions (committed to git)
