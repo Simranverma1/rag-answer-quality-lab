@@ -16,3 +16,41 @@ generation:
   temperature: 0                          # 0 = always pick the most likely next word (repeatable runs)
   seed: 42                                # fixed seed so any leftover randomness repeats exactly
   num_ctx: 8192                           # tokens the model can read at once: prompt + retrieved text + reply
+
+corpus:
+  base_url: https://raw.githubusercontent.com/python/peps/main/peps/   # + pep-NNNN.rst (number padded to 4 digits)
+  raw_dir: data/raw                       # downloaded PEP files (ignored by git: rebuild with download_docs.py)
+  manifest: data/sources.csv              # one row per PEP: title, status, words, sha256, url (committed to git)
+  peps:
+    # style and docs
+    - 8                                   # Style Guide for Python Code
+    - 20                                  # The Zen of Python
+    - 257                                 # Docstring Conventions
+    # type hints
+    - 484                                 # Type Hints
+    - 526                                 # Syntax for Variable Annotations
+    - 544                                 # Protocols: Structural subtyping
+    - 585                                 # Type Hinting Generics In Standard Collections
+    - 604                                 # Allow writing union types as X | Y
+    - 612                                 # Parameter Specification Variables
+    # syntax
+    - 498                                 # Literal String Interpolation (f-strings)
+    - 572                                 # Assignment Expressions (the walrus operator :=)
+    - 448                                 # Additional Unpacking Generalizations
+    - 570                                 # Python Positional-Only Parameters
+    - 3102                                # Keyword-Only Arguments
+    # pattern matching
+    - 634                                 # Structural Pattern Matching: Specification
+    - 635                                 # Structural Pattern Matching: Motivation and Rationale
+    - 636                                 # Structural Pattern Matching: Tutorial
+    # generators and async
+    - 343                                 # The "with" Statement
+    - 380                                 # Syntax for Delegating to a Subgenerator (yield from)
+    - 492                                 # Coroutines with async and await syntax
+    - 525                                 # Asynchronous Generators
+    # tooling and runtime
+    - 517                                 # A build-system independent format for source trees
+    - 518                                 # Specifying Minimum Build System Requirements
+    - 557                                 # Data Classes
+    - 668                                 # Marking Python base environments as "externally managed"
+    - 703                                 # Making the Global Interpreter Lock Optional in CPython

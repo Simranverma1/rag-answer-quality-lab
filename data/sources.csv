@@ -1,0 +1,27 @@
+doc_id,title,status,words,sha256,url
+pep-0008,Style Guide for Python Code,Active,7153,6028935c6cb2c674d5f4d512c7ba6ce2923713b1c47ce1a78adc690db817fc5d,https://raw.githubusercontent.com/python/peps/main/peps/pep-0008.rst
+pep-0020,The Zen of Python,Active,226,742999637cc96eef52e8148fdf65a6065a0953daee92bb48b8c739efcf6def07,https://raw.githubusercontent.com/python/peps/main/peps/pep-0020.rst
+pep-0257,Docstring Conventions,Active,1508,7db41c5aaea3bfde0463307c72b38d735dc604491cadd059d7f9fe94b8142c0e,https://raw.githubusercontent.com/python/peps/main/peps/pep-0257.rst
+pep-0484,Type Hints,Final,12978,ddfe61c36a61b3ba926aaf23f4934ab17493a1cb7ea5d45497235b552c4a9f7c,https://raw.githubusercontent.com/python/peps/main/peps/pep-0484.rst
+pep-0526,Syntax for Variable Annotations,Final,3654,b6e0a6994ba2ab57554cba933d830daa692cdb11f9351dcb34ca7f8a3932a32e,https://raw.githubusercontent.com/python/peps/main/peps/pep-0526.rst
+pep-0544,Protocols: Structural subtyping (static duck typing),Final,7245,d02ac1f85da2b5336daf44b360c0eeda057734da549920494972070d34613e54,https://raw.githubusercontent.com/python/peps/main/peps/pep-0544.rst
+pep-0585,Type Hinting Generics In Standard Collections,Final,1686,918bf996d429379fdba4ab9fcd52b7153e3de47907291f950eb4f017a5b08aea,https://raw.githubusercontent.com/python/peps/main/peps/pep-0585.rst
+pep-0604,Allow writing union types as ``X | Y``,Final,901,c6d87a6c7ea65964e9fecde3af1e4d367e9d49be8441fdebed3682886f359a0d,https://raw.githubusercontent.com/python/peps/main/peps/pep-0604.rst
+pep-0612,Parameter Specification Variables,Final,3761,6b9f5b0e082a32fa65e36d3ceeed62ba4f77b40513148f2235de0d829b807346,https://raw.githubusercontent.com/python/peps/main/peps/pep-0612.rst
+pep-0498,Literal String Interpolation,Final,3523,a3eb06e347f3bb39eeb7658b9339241d9cdd825b7c59876f372fea84376dc4a6,https://raw.githubusercontent.com/python/peps/main/peps/pep-0498.rst
+pep-0572,Assignment Expressions,Final,6770,abf5401ec523a03d59a6f3173842784f426bfd49d8b0a87a512646557bcef8b1,https://raw.githubusercontent.com/python/peps/main/peps/pep-0572.rst
+pep-0448,Additional Unpacking Generalizations,Final,1081,a863f3401556d39254a964e06ab9fac1d14f4ce65f702205b9373a3d2d1b8ecc,https://raw.githubusercontent.com/python/peps/main/peps/pep-0448.rst
+pep-0570,Python Positional-Only Parameters,Final,4637,4600d9bd209811aed7bb2b422ca43866ac15b71297f6674b08131ee91fa937fd,https://raw.githubusercontent.com/python/peps/main/peps/pep-0570.rst
+pep-3102,Keyword-Only Arguments,Final,981,56fa88a7bddf13571ed6473d7c6ed258df965426d49609e49912975f7ee7226a,https://raw.githubusercontent.com/python/peps/main/peps/pep-3102.rst
+pep-0634,Structural Pattern Matching: Specification,Final,3196,352927baffdbb0fdaba34cf059e95fe2a464a604fdba167a41c6257c90e10e5e,https://raw.githubusercontent.com/python/peps/main/peps/pep-0634.rst
+pep-0635,Structural Pattern Matching: Motivation and Rationale,Final,8726,72feab4f0c2eb0c5d21700b610beb92ea508fb5b87379d3aeb62886a4605e833,https://raw.githubusercontent.com/python/peps/main/peps/pep-0635.rst
+pep-0636,Structural Pattern Matching: Tutorial,Final,3650,9142442d0212ee6deb8b0ce9a2103c9804b7e77678236d2db97697738b47a262,https://raw.githubusercontent.com/python/peps/main/peps/pep-0636.rst
+pep-0343,"The ""with"" Statement",Final,4773,69ea4cd6143ae721342c1ef404f6a080f0b8e9c66dc8a502e4d5daea50a3c3f4,https://raw.githubusercontent.com/python/peps/main/peps/pep-0343.rst
+pep-0380,Syntax for Delegating to a Subgenerator,Final,2525,81b361bb5e41c3cadc0156a9272e15d6bbeaf2636db22e51049efc72754a2d47,https://raw.githubusercontent.com/python/peps/main/peps/pep-0380.rst
+pep-0492,Coroutines with async and await syntax,Final,5937,8e60fb391f3584cb05e6fffed11e48f5233feae008540f8ca85e0800e3d5d1a6,https://raw.githubusercontent.com/python/peps/main/peps/pep-0492.rst
+pep-0525,Asynchronous Generators,Final,2431,ae680b2c3e498242731e6687a9e168856211bac6f2b77371deec9056a88ad78c,https://raw.githubusercontent.com/python/peps/main/peps/pep-0525.rst
+pep-0517,A build-system independent format for source trees,Final,6304,fcc588817c7d8223a86cab484b0f6231ad3c78da6fbcbf7266e896ed69f6f81b,https://raw.githubusercontent.com/python/peps/main/peps/pep-0517.rst
+pep-0518,Specifying Minimum Build System Requirements for Python Projects,Final,2972,511eef59d353f1528ceb0c650608d8b8eb4d312d1cb954cf2dc7bd8ab78c2248,https://raw.githubusercontent.com/python/peps/main/peps/pep-0518.rst
+pep-0557,Data Classes,Final,4969,5f616e7d2fb9a5632fb2c9881c0622d63920a78a4c19540405f4f5119e4bad12,https://raw.githubusercontent.com/python/peps/main/peps/pep-0557.rst
+pep-0668,Marking Python base environments as “externally managed”,Final,7877,5cfa0584de93ffd9d9d57570aedc4fc0391c41da31715b5395ed88a64089be86,https://raw.githubusercontent.com/python/peps/main/peps/pep-0668.rst
+pep-0703,Making the Global Interpreter Lock Optional in CPython,Final,11993,8dfe19b2ab3b0ee783f922b533fed7b8018d6d90f3cec5534fd7baaa283a3470,https://raw.githubusercontent.com/python/peps/main/peps/pep-0703.rst
